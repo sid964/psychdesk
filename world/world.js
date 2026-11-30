@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { guideSegment } from './guide-path.mjs?v=guided-scroll-1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createLandscape } from './landscape.js?v=immersive-20261112';
 import { createPlaces } from './places.js';
@@ -137,8 +138,9 @@ if(renderer){
   focus:'An open, quiet space that leads to focused study.'
  };
  const detail=document.getElementById('worldDetail');
- let tourIndex=-1,cameraFlight=null;
+ let tourIndex=-1,cameraFlight=null,guideActive=false,freePose=null;
  function focusPlace(id){
+  if(guideActive)return false;
   const index=destinations.findIndex(d=>d.id===id);
   if(index<0)return false;
   const d=destinations[index];tourIndex=index;
@@ -176,7 +178,39 @@ if(renderer){
  }
  labels.forEach(({button,d})=>button.addEventListener('click',()=>focusPlace(d.id)));
  tourButton?.addEventListener('click',()=>focusPlace(destinations[(tourIndex+1)%destinations.length].id));
- window.PsychDeskWorld3D={focusPlace,resetView};
+ // The scroll guide owns the camera only while explicitly active.
+ const guidePoses=[
+  {position:new THREE.Vector3(34,24,40),target:new THREE.Vector3(0,1,0)},
+  ...['materials','dictionary','focus'].map(id=>{
+   const d=destinations.find(place=>place.id===id);
+   const target=new THREE.Vector3(d.x,landscape.height(d.x,d.z)+2.2,d.z);
+   return {target,position:target.clone().add(new THREE.Vector3(12,id==='dictionary'?11:8.5,12))};
+  })
+ ];
+ function setGuideMode(enabled){
+  if(guideActive===enabled)return;
+  guideActive=enabled;cameraFlight=null;keyState.clear();
+  if(enabled){
+   freePose={position:camera.position.clone(),target:controls.target.clone(),ambient};
+   controls.autoRotate=false;controls.enableDamping=false;controls.enabled=false;
+   if(detail)detail.hidden=true;
+  }else{
+   controls.enabled=true;controls.enableDamping=!reduced;
+   if(freePose){
+    camera.position.copy(freePose.position);controls.target.copy(freePose.target);
+    controls.autoRotate=freePose.ambient&&!reduced;freePose=null;
+   }
+   controls.update();
+  }
+ }
+ function setGuideProgress(progress,snap=false){
+  if(!guideActive)return;
+  const {from,to,mix}=guideSegment(progress,guidePoses.length,snap||reduced);
+  camera.position.lerpVectors(guidePoses[from].position,guidePoses[to].position,mix);
+  controls.target.lerpVectors(guidePoses[from].target,guidePoses[to].target,mix);
+  controls.update();
+ }
+ window.PsychDeskWorld3D={focusPlace,resetView,setGuideMode,setGuideProgress};
  const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),canvas=renderer.domElement;
  const selectable=[...places.interactive,...life.people];
  function pick(event){
@@ -222,6 +256,7 @@ if(renderer){
  });
  const keyState=new Set();
  window.addEventListener('keydown',e=>{
+  if(guideActive)return;
   if(e.altKey||e.ctrlKey||e.metaKey||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;
   const number=Number(e.key);
   if(e.key.length===1&&number>=1&&number<=destinations.length){

@@ -7,6 +7,7 @@
 <meta name="description" content="Explore a peaceful living landscape within PsychDesk, with a notebook cottage, memory garden, research library and other study destinations.">
 <title>PsychDesk — Living World</title>
 <link rel="stylesheet" href="world.css?v=clarity-1">
+<link rel="stylesheet" href="world-scroll.css?v=guided-scroll-1">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
@@ -22,6 +23,7 @@
         <button id="qualityToggle" type="button">Quality: Auto</button>
         <button id="worldReset" type="button">Reset camera</button>
       </div></details>
+      <button id="worldGuide" type="button" aria-pressed="false" aria-controls="worldGuidePanel" hidden>Scroll tour</button>
       <button id="worldTour" type="button" aria-label="Focus on the next study destination">Explore</button>
       <button id="worldClose" type="button" class="world-close" aria-label="Return to PsychDesk">✕</button>
     </div>
@@ -32,6 +34,14 @@
     <p>Choose a place to open notes, books, flashcards or focus. Or just explore the landscape.</p>
     <p class="world-hint">Drag to orbit · scroll or pinch to zoom · select a place to approach · W A S D to wander · 1–6 for landmarks</p>
   </aside>
+  <section id="worldGuidePanel" class="world-guide-panel" aria-label="Guided scroll tour" tabindex="0" hidden>
+    <div id="worldGuideContent">
+      <article class="world-guide-step"><small>01 / OVERVIEW</small><h2>A place to think.</h2><p>Scroll down to move through the landscape. Use Free explore to return to the orbit controls.</p></article>
+      <article class="world-guide-step"><small>02 / READING</small><h2>Research Library</h2><p>Return to your books and study materials.</p><button type="button" data-visit="materials">Open reading materials</button></article>
+      <article class="world-guide-step"><small>03 / CONCEPTS</small><h2>Concept Observatory</h2><p>Explore psychology terminology in the dictionary.</p><button type="button" data-visit="dictionary">Open dictionary</button></article>
+      <article class="world-guide-step"><small>04 / FOCUS</small><h2>Quiet Clearing</h2><p>Set aside a little time for your next study session.</p><button type="button" data-visit="focus">Open Focus</button></article>
+    </div>
+  </section>
   <div id="worldPins" class="world-pins" aria-label="Places to explore"></div>
   <div id="worldMessage" class="world-message" role="status"></div>
   <section id="worldDetail" class="world-detail" aria-label="World discovery" hidden>
@@ -53,7 +63,9 @@
 </main>
 <script src="world-ui.js?v=immersive-20261112" defer></script>
 <script type="module">
-import('./world.js?v=phase5-natural-1').catch(error=>{
+import('./world.js?v=guided-scroll-1').then(()=>{
+ if(window.PsychDeskWorld3D)import('./world-scroll.js?v=guided-scroll-1').catch(error=>console.warn('Optional scroll tour unavailable:',error));
+}).catch(error=>{
  console.warn('PsychDesk World renderer could not load:',error);
  document.getElementById('worldMessage').textContent='The 3D environment could not load. All study destinations remain available below.';
  document.getElementById('ambientToggle').disabled=true;
