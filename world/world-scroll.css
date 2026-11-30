@@ -1,0 +1,13 @@
+/* The guided route is a separate scroll surface; the orbit canvas stays unchanged. */
+.world-guide-panel{position:absolute;z-index:5;top:90px;bottom:84px;right:clamp(12px,3vw,40px);width:min(350px,42vw);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-behavior:auto;container-type:size;border:1px solid #f1e7d04d;border-radius:14px;background:#17252fe8;color:#f8f3e9}
+.world-guide-panel:focus-visible{outline:2px solid #f8dfb2;outline-offset:3px}
+.world-guide-step{min-height:100cqh;display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,3vw,28px);gap:10px;border-bottom:1px solid #ffffff19}
+.world-guide-step:last-child{border:0}
+.world-guide-step h2{font:400 clamp(22px,3vw,36px)/1.13 Georgia,serif;letter-spacing:-.035em;margin:0}
+.world-guide-step p{font-size:13px;line-height:1.6;margin:0;color:#efe9dc}
+.world-guide-step small{font-size:10px;letter-spacing:.1em;color:#e8dec9}
+.world-guide-step button{align-self:flex-start;color:inherit;border:1px solid #e3d2b175;border-radius:8px;background:#ffffff13;padding:9px 13px;min-height:38px}
+body.world-guided .world-intro,body.world-guided .world-pins{visibility:hidden}
+body.world-guided .world-canvas{pointer-events:none}
+@media(max-width:720px){.world-guide-panel{top:66px;bottom:80px;right:10px;width:min(280px,56vw)}.world-guide-step{padding:14px}.world-guide-step p{font-size:12px}body.world-guided #worldTour{visibility:hidden}}
+@media(max-height:400px){.world-guide-panel{top:55px;bottom:56px}}
